@@ -1,134 +1,88 @@
-Group Chat Application (Java TCP/IP)
+# 📡 Group Chat Application (Java TCP/IP)
 
-This project implements a simple, console-based group chat application using Java Sockets and multithreading. It allows multiple clients to connect to a central server, join various chat groups, exchange messages, and view group history.
+This project is a **console-based group chat system** built with **Java Sockets** and **multithreading**. It enables multiple clients to connect to a central server, join groups, send messages, and view group chat history in real time.
 
-🚀 Key Features
+---
 
-Multithreaded Server: The server handles multiple concurrent client connections using a dedicated thread (ReadThreadServer) for each client.
+## 🚀 Key Features
 
-Group Management: Clients can join any number of named groups.
+* **Multithreaded Server** → Each client connection is handled by a dedicated `ReadThreadServer` thread.
+* **Group Management** → Clients can join or create named chat groups.
+* **Real-time Messaging** → Messages are broadcast instantly to all members of a group.
+* **Non-Echoing Broadcast** → The sender’s message is delivered only to other group members, not echoed back.
+* **Chat History** → The server maintains complete chat logs for every group.
+* **Access Control** → Users can view chat history only for groups they belong to.
+* **Object Serialization** → All data between server and clients is exchanged using serialized `Message` objects.
 
-Real-time Messaging: Messages sent to a group are broadcast to all members of that group.
+---
 
-Non-Echoing Broadcast: Messages are only sent to other group members, not echoed back to the sender.
+## 🗂 Project Structure
 
-Chat History: The server maintains a history of all messages for every group.
+| File                       | Type          | Description                                                           |
+| -------------------------- | ------------- | --------------------------------------------------------------------- |
+| **Server.java**            | Core Server   | Manages client connections, groups, and chat history.                 |
+| **Client.java**            | Core Client   | Connects to the server, handles registration, and starts I/O threads. |
+| **ReadThreadServer.java**  | Server Thread | Handles incoming client requests (join, chat, history, exit).         |
+| **ReadThreadClient.java**  | Client Thread | Continuously listens for messages and server responses.               |
+| **WriteThreadClient.java** | Client Thread | Reads user input, parses commands, and sends structured requests.     |
+| **Message.java**           | Data Model    | Serializable class for message and command exchange.                  |
+| **util/NetworkUtil.java**  | Utility       | Manages socket I/O with `ObjectInputStream` and `ObjectOutputStream`. |
 
-Access Control: Clients can only view the chat history for groups they are currently members of.
+---
 
-Object Serialization: All data exchange between the client and server uses serialized Message objects for structured communication.
+## ▶️ How to Run
 
-💻 Project Structure
+The **server** and **clients** must run in separate Java processes.
 
-The application is composed of several key Java classes:
+### 1. Start the Server
 
-File
+```bash
+javac Server.java
+java Server
+```
 
-Type
+* The server listens on **port 44444**.
+* Console output:
 
-Description
+  ```
+  Server started on port 44444. Waiting for clients...
+  ```
 
-Server.java
+⚠️ The server must be running before starting any client.
 
-Core Server
+### 2. Start a Client
 
-Main class. Manages all client connections, group memberships, and chat history data structures.
+```bash
+javac Client.java
+java Client
+```
 
-Client.java
+* Enter a unique **client name** when prompted.
+* You’ll then see a list of available commands.
 
-Core Client
+---
 
-Main class. Handles connection handshake, registration, and starts the I/O threads.
+## ⌨️ Client Commands
 
-ReadThreadServer.java
+| Command     | Usage                        | Description                                     |
+| ----------- | ---------------------------- | ----------------------------------------------- |
+| **join**    | `join <groupName>`           | Joins (or creates) a group.                     |
+| **chat**    | `chat <groupName> <message>` | Sends a message to all members of the group.    |
+| **history** | `history <groupName>`        | Displays group chat history (only if a member). |
+| **exit**    | `exit`                       | Disconnects the client and closes the app.      |
 
-Server Thread
+---
 
-Dedicated thread per client. Reads incoming requests, processes commands (join, chat, history), and sends responses.
+## 💬 Example Session
 
-ReadThreadClient.java
-
-Client Thread
-
-Continuously reads and displays messages and responses sent from the server to the client console.
-
-WriteThreadClient.java
-
-Client Thread
-
-Takes user console input, parses it into commands, and sends structured Message requests to the server.
-
-Message.java
-
-Data Model
-
-Serializable class used for all data transfer (requests, messages, responses) over the network.
-
-util/NetworkUtil.java
-
-Utility
-
-Handles the underlying socket I/O streams (ObjectInputStream and ObjectOutputStream).
-
-▶️ How to Run the Application
-
-The server and client must be run as separate Java processes.
-
-1. Start the Server
-
-Compile and run the Server.java class.
-
-The server will start listening on port 44444.
-
-Server started on port 44444. Waiting for clients...
-
-
-NOTE: The server must be running before any client attempts to connect.
-
-2. Start the Client(s)
-
-Open a new terminal or run configuration for the Client.java class.
-
-You will be prompted to enter a unique client name.
-
-Upon successful registration, the client console will display the list of available commands.
-
-⌨️ Client Commands
-
-Once connected, clients can execute the following commands in the console:
-
-Command
-
-Usage
-
-Description
-
-join
-
-join <groupName>
-
-Adds the client to the specified group. Creates the group if it doesn't exist.
-
-chat
-
-chat <groupName> <message>
-
-Sends the <message> to all other members of the specified group.
-
-history
-
-history <groupName>
-
-Requests and displays the entire chat history for the group (only if the client is a member).
-
-exit
-
-exit
-
-Closes the client connection and terminates the client application.
-
-Example session:
-
+```plaintext
 > join chat-room-1
 [Server] Success: You have successfully joined group: chat-room-1
+
 > chat chat-room-1 Hello everyone!
+[chat-room-1 | Fahim]: Hello everyone!
+```
+
+---
+
+
